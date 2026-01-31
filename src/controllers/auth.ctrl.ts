@@ -5,6 +5,7 @@ import { ValidateContext, validator } from '../middlewares'
 import { SignUpDto, SignInDto, TokenDto } from '../dto'
 import { User } from '../entities/user.entity'
 import { db } from '../services/db.serv'
+import { ObjectId } from 'mongodb'
 
 @tagsAll(['Auth'])
 export default class AuthController {
@@ -63,7 +64,7 @@ export default class AuthController {
   @summary('刷新token')
   async token(ctx: ValidateContext) {
     const userRepository = db.getRepository(User)
-    const user = await userRepository.findOneBy({ _id: ctx.state.user._id })
+    const user = await userRepository.findOneBy({ _id: new ObjectId(ctx.state.user._id) })
     // 1.检查用户是否存在
     if (!user) {
       throw new HttpException('not_found', { msg: '用户不存在' })
