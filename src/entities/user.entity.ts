@@ -11,8 +11,8 @@ export class User {
   password: string
   @Column({ type: 'string', unique: true, comment: '邮箱' })
   email: string
-  @Column({ type: 'string', comment: '锁定的token', default: null })
-  lock_token?: string
+  @Column({ type: 'string', comment: 'refresh Token', default: null })
+  token?: string
   @CreateDateColumn({ type: 'timestamp', comment: '创建时间' })
   createdAt: Date
   @UpdateDateColumn({ type: 'timestamp', comment: '更新时间' })

@@ -13,18 +13,6 @@ import { cron } from './tasks'
 
 const app = new Koa()
 setupLogging(app)
-// 对session id进行加密用的盐
-app.keys = [process.env.SESSION_SECRET ?? 'secret']
-app.use(
-  session({
-    key: process.env.COOKIE_KEY ?? 'koa.sid', // cookie的key, 默认是 koa.sid
-    prefix: process.env.SESSION_PREFIX ?? 'koa:sess:', // session数据在redis中的key前缀, 默认是 koa:sess:
-    store: Store({
-      host: process.env.REDIS_HOST ?? 'localhost',
-      port: Number(process.env.REDIS_PORT) ?? 6379,
-    }) as any,
-  })
-)
 
 app
   .use(
@@ -55,7 +43,6 @@ app
         /^\/api\/swagger-/,
         /^\/api\/signup/,
         /^\/api\/signin/,
-        /^\/api\/token/,
       ],
     })
   )
