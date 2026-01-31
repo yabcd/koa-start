@@ -18,13 +18,13 @@ export default class GeneralController {
     console.log('session_key', session_key)
     const data = await Redis.get(session_key)
     console.log('data', data)
-    ctx.session.name = ctx.request.query.name
-    if (ctx.session.viewCount === null || ctx.session.viewCount === undefined) {
-      ctx.session.viewCount = 1
+    const session = ctx.request.query.name as any
+    if (session.viewCount === null || session.viewCount === undefined) {
+      session.viewCount = 1
     } else {
-      ctx.session.viewCount++
+      session.viewCount++
     }
-    ctx.body = `Hello ${ctx.session.name}, you check this ${ctx.session.viewCount} times`
+    ctx.body = `Hello ${session.name}, you check this ${session.viewCount} times`
   }
 }
 export const generalController = new GeneralController()

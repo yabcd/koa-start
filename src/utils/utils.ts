@@ -265,10 +265,12 @@ export default Utils.instance
 export function genToken(
   payload: any,
   secretType: 'ACCESS' | 'REFRESH' = 'ACCESS',
-  expiresIn: string | number | null = process.env.JWT_EXPIRED ?? '30s'
+  expiresIn: any = process.env.JWT_EXPIRED ?? '30s'
 ) {
   const secret =
-    secretType === 'ACCESS' ? process.env.ACCESS_TOKEN_SECRET ?? 'secret' : process.env.REFRESH_TOKEN_SECRET ?? 'secret'
+    secretType === 'ACCESS'
+      ? (process.env.ACCESS_TOKEN_SECRET ?? 'secret')
+      : (process.env.REFRESH_TOKEN_SECRET ?? 'secret')
   if (expiresIn === null || expiresIn === '') {
     return jwt.sign(payload, secret)
   }
