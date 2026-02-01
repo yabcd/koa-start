@@ -6,6 +6,7 @@ import { SignUpDto, SignInDto, TokenDto } from '../dto'
 import { User } from '../entities/user.entity'
 import { db } from '../services/db.serv'
 import { ObjectId } from 'mongodb'
+import { Repository } from 'typeorm'
 
 @tagsAll(['Auth'])
 export default class AuthController {
@@ -60,15 +61,37 @@ export default class AuthController {
     throw new Success({ msg: '登录成功', data: { accessToken, refreshToken } })
   }
 
-  @request('get', '/token')
-  @summary('刷新token')
-  async token(ctx: ValidateContext) {
-    const userRepository = db.getRepository(User)
-    const user = await userRepository.findOneBy({ _id: new ObjectId(ctx.state.user._id) })
-    // 1.检查用户是否存在
+  async checkRefreShToken(token: string, userRepository: Repository<User>): Promise<User> {
+    let user: User
+    jwt.verify(token, process.env.REFRESH_TOKEN_SECRET ?? 'secret', (err, decode) => {
+      if (err) {
+        if (err.name === 'TokenExpiredError') {
+          throw new HttpException('forbidden', { msg: '令牌过期' })
+        } else if (err.name === 'JsonWebTokenError') {
+          throw new HttpException('forbidden', { msg: '无效令牌' })
+        }
+      }
+      user = decode as User
+    })
+    user = await userRepository.findOneBy({ _id: new ObjectId(user._id) })
     if (!user) {
       throw new HttpException('not_found', { msg: '用户不存在' })
     }
+    if (user.token != token) {
+      throw new HttpException('forbidden', { msg: '无效的refresh Token' })
+    }
+    return user
+  }
+
+  @request('post', '/token')
+  @summary('刷新token')
+  @middlewares([validator(TokenDto)])
+  @body({
+    token: { type: 'string', required: true, example: 'akjhdsfjkadsf' },
+  })
+  async token(ctx: ValidateContext) {
+    const userRepository = db.getRepository(User)
+    const user = await this.checkRefreShToken(ctx.dto.token, userRepository)
 
     // 5.生成新的token
     const { password, token, ...rest } = user
@@ -80,18 +103,20 @@ export default class AuthController {
     throw new Success({ msg: '刷新token成功', data: { accessToken, refreshToken } })
   }
 
-  @request('get', '/logout')
+  @request('post', '/logout')
   @summary('退出')
+  @middlewares([validator(TokenDto)])
+  @body({
+    token: { type: 'string', required: true, example: 'akjhdsfjkadsf' },
+  })
   async logout(ctx: ValidateContext) {
     const userRepository = db.getRepository(User)
-    const user = await userRepository.findOneBy({ _id: ctx.state.user._id })
-    // 1.检查用户是否存在
-    if (user) {
-      user.token = ''
-      await userRepository.save(user)
-    }
+    const user = await this.checkRefreShToken(ctx.dto.token, userRepository)
 
-    throw new Success({ status: 204, msg: '退出成功' })
+    user.token = ''
+    await userRepository.save(user)
+
+    throw new Success({ msg: '退出成功', data: {} })
   }
 }
 export const authController = new AuthController()

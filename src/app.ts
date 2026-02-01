@@ -43,6 +43,7 @@ app
         /^\/api\/swagger-/,
         /^\/api\/signup/,
         /^\/api\/signin/,
+        /^\/api\/token/,
       ],
     })
   )
