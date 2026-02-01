@@ -10,8 +10,8 @@ const protectedRouter = new SwaggerRouter(
 protectedRouter.mapDir(path.resolve(__dirname, '../controllers'), { doValidation: false })
 
 // 开发环境才挂载swagger
-if (process.env.NODE_ENV === 'development') {
-  protectedRouter.swagger()
-}
+// if (process.env.NODE_ENV === 'development') {
+//   protectedRouter.swagger()
+// }
 
 export { protectedRouter }

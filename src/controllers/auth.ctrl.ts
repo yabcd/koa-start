@@ -8,16 +8,9 @@ import { db } from '../services/db.serv'
 import { ObjectId } from 'mongodb'
 import { Repository } from 'typeorm'
 
-@tagsAll(['Auth'])
 export default class AuthController {
   @request('post', '/signup')
-  @summary('注册接口')
   @middlewares([validator(SignUpDto)])
-  @body({
-    username: { type: 'string', required: true, example: 'admin' },
-    password: { type: 'string', required: true, example: '123456' },
-    email: { type: 'string', required: true, example: 'admin@example.com' },
-  })
   async signUp(ctx: ValidateContext) {
     const userRepository = db.getRepository(User)
     // 1.检查邮箱是否已存在
@@ -33,12 +26,7 @@ export default class AuthController {
   }
 
   @request('post', '/signin')
-  @summary('登录接口')
   @middlewares([validator(SignInDto)])
-  @body({
-    username: { type: 'string', required: true, example: 'admin' },
-    password: { type: 'string', required: true, example: '123456' },
-  })
   async signIn(ctx: ValidateContext) {
     const userRepository = db.getRepository(User)
     const user = await userRepository.findOneBy({ username: ctx.dto.username })
@@ -84,11 +72,7 @@ export default class AuthController {
   }
 
   @request('post', '/token')
-  @summary('刷新token')
   @middlewares([validator(TokenDto)])
-  @body({
-    token: { type: 'string', required: true, example: 'akjhdsfjkadsf' },
-  })
   async token(ctx: ValidateContext) {
     const userRepository = db.getRepository(User)
     const user = await this.checkRefreShToken(ctx.dto.token, userRepository)
@@ -104,11 +88,7 @@ export default class AuthController {
   }
 
   @request('post', '/logout')
-  @summary('退出')
   @middlewares([validator(TokenDto)])
-  @body({
-    token: { type: 'string', required: true, example: 'akjhdsfjkadsf' },
-  })
   async logout(ctx: ValidateContext) {
     const userRepository = db.getRepository(User)
     const user = await this.checkRefreShToken(ctx.dto.token, userRepository)

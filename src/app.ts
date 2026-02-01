@@ -6,7 +6,7 @@ import koaStatic from 'koa-static'
 import bodyParser from 'koa-bodyparser'
 import Store from 'koa-redis'
 import session from 'koa-generic-session'
-import { unprotectedRouter, protectedRouter } from './routes'
+import { protectedRouter } from './controllers'
 import { verifyToken, catchError } from './middlewares'
 import { setupLogging } from './utils'
 import { cron } from './tasks'
@@ -32,8 +32,6 @@ app
 
 app
   .use(catchError) // 注意一定要放在路由的前面加载
-  .use(unprotectedRouter.routes())
-  .use(unprotectedRouter.allowedMethods())
   .use(
     verifyToken().unless({
       path: [
